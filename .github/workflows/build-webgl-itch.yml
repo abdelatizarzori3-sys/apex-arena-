@@ -82,3 +82,21 @@ jobs:
           path: build/WebGL/
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish to itch.io (when credentials are configured)
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCHIO_GAME: ${{ vars.ITCHIO_GAME }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${BUTLER_API_KEY}" || -z "${ITCHIO_GAME}" ]]; then
+            echo "itch.io upload skipped: configure BUTLER_API_KEY secret and ITCHIO_GAME repository variable."
+            exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/butler"
+          curl -fsSL "https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default" -o "$RUNNER_TEMP/butler.zip"
+          unzip -q "$RUNNER_TEMP/butler.zip" -d "$RUNNER_TEMP/butler"
+          chmod +x "$RUNNER_TEMP/butler/butler"
+          export BUTLER_API_KEY
+          "$RUNNER_TEMP/butler/butler" push build/WebGL "$ITCHIO_GAME:html5" --userversion "$GITHUB_SHA"
