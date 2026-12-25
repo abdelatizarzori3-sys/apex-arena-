@@ -3,7 +3,7 @@ name: Build Apex Arena WebGL for itch.io
 on:
   workflow_dispatch:
   push:
-    branches: [release/itchio-webgl-build]
+    branches: [main]
     paths:
       - "Assets/**"
       - "Packages/**"
